@@ -13,18 +13,20 @@ const mainTrackIndex = midi.tracks.findIndex(
 const mainTrack = midi.tracks[mainTrackIndex];
 const subTrack = midi.tracks[mainTrackIndex + 2];
 
-const base = 62;
 const center = 67;
 
-export const draw = import.meta.hmrify((p: p5, state: State) => {
-  if (!graphics) {
-    graphics = p.createGraphics(p.width, p.height);
-  }
-  graphics.clear();
+type MidiTrack = (typeof midi.tracks)[number];
 
+const drawPianoRoll = (
+  graphics: p5.Graphics,
+  p: p5,
+  state: State,
+  track: MidiTrack,
+  areaBaseX: number,
+) => {
   const page = Math.floor(getCurrentMeasure(state) / 2);
 
-  const notesInPage = mainTrack.notes.filter(
+  const notesInPage = track.notes.filter(
     (note) => Math.floor(midi.header.ticksToMeasures(note.ticks) / 2) === page,
   );
   const areaWidth = p.width * (1 / 4 - 1 / 32);
@@ -32,7 +34,6 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
   const noteHeight = areaHeight / 64;
   const noteLineHeight = noteHeight / 4;
   const notePadding = noteHeight / 4;
-  const areaBaseX = p.width * (3 / 4);
   const pageProgress = getCurrentMeasure(state) / 2 - page;
   const shift =
     (page === 0
@@ -72,6 +73,17 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
     graphics.fill([...fg, alpha]);
     graphics.rect(x, y, width * easeOutQuint(progress), noteHeight);
   }
+};
+
+export const draw = import.meta.hmrify((p: p5, state: State) => {
+  if (!graphics) {
+    graphics = p.createGraphics(p.width, p.height);
+  }
+  graphics.clear();
+
+  drawPianoRoll(graphics, p, state, mainTrack, p.width * (3 / 4));
+  drawPianoRoll(graphics, p, state, subTrack, p.width * (1 / 32));
+
   p.image(graphics, 0, 0);
 });
 

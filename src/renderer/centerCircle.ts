@@ -29,14 +29,14 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
 
 	if (!chord) {
 		graphics.textSize(64);
-		graphics.textFont("M+ 2p Thin");
+		graphics.textFont("M PLUS 2 Thin");
 		graphics.textAlign(p.CENTER, p.CENTER);
 		graphics.fill(fg);
 		graphics.noStroke();
 		graphics.text("-", p.width / 2, p.height / 2);
 	} else {
 		graphics.textSize(64);
-		graphics.textFont("M+ 2p");
+		graphics.textFont("M PLUS 2");
 		graphics.textAlign(p.CENTER, p.CENTER);
 		graphics.noStroke();
 		graphics.fill(fg);

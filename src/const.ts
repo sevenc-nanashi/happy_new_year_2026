@@ -9,6 +9,8 @@ export const fg = [240, 131, 0] as [number, number, number];
 export const frameRate = 60;
 export const dotUnit = 4;
 
+export const initMeasure = 1;
+
 export const songLength = midi.header.ticksToSeconds(
   Math.max(
     ...midi.tracks.flatMap((track) =>
