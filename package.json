@@ -1,0 +1,30 @@
+{
+  "name": "-20240815-movie-test",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@rollup/plugin-yaml": "^4.1.2",
+    "@types/node": "^25.0.3",
+    "typescript": "^5.5.3",
+    "vite": "^7.1.1",
+    "vite-console-forward-plugin": "^2.0.1",
+    "vite-plugin-arraybuffer": "^0.1.0",
+    "vite-plugin-hmrify": "^0.1.0",
+    "vite-plugin-wasm": "^3.5.0"
+  },
+  "dependencies": {
+    "@biomejs/biome": "^1.8.3",
+    "@sevenc-nanashi/binaryseeker": "npm:@jsr/sevenc-nanashi__binaryseeker@^1.2.1",
+    "@tonejs/midi": "^2.0.28",
+    "fft.js": "^4.0.4",
+    "p5": "^1.10.0",
+    "p5-frame-capturer": "^0.4.2",
+    "ts-pattern": "^5.9.0"
+  }
+}

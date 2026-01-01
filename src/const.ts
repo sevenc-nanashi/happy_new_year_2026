@@ -1,0 +1,21 @@
+import { midi } from "./midi";
+
+export const width = 1920;
+export const height = 1080;
+
+export const bg = [255, 255, 240] as [number, number, number];
+export const fg = [64, 0, 0] as [number, number, number];
+
+export const frameRate = 60;
+export const dotUnit = 4;
+
+export const songLength = midi.header.ticksToSeconds(
+  Math.max(
+    ...midi.tracks.flatMap((track) =>
+      track.notes.map((note) => note.ticks + note.durationTicks),
+    ),
+  ),
+);
+
+export const barHeight = 240;
+export const statusHeight = 64;
