@@ -1,6 +1,6 @@
 import { Note } from "@tonejs/midi/dist/Note";
 import type p5 from "p5";
-import { dotUnit, fg, frameRate } from "../const.ts";
+import { fg, frameRate } from "../const.ts";
 import { easeOutQuint, lerp } from "../easing";
 import midi from "../assets/main.mid?mid";
 import type { State } from "../state";
@@ -16,17 +16,6 @@ import { match, P } from "ts-pattern";
 
 const subDrum = midi.tracks.find((track) => track.name === "RVK-808")!;
 
-const cymbalWidth = dotUnit * 6;
-const cymbalPadding = dotUnit * 1;
-const cymbalWidthPadded = cymbalWidth + cymbalPadding;
-const cymbalSeparatorWidth = dotUnit * 1;
-export const cellWidth = dotUnit * 12;
-export const cellHeight = cellWidth;
-const cellPadding = dotUnit * 3;
-const cellSectionSize = cellWidth * 8 + cellPadding * 7 + dotUnit * 2;
-
-const dividePadding = 4;
-
 type SliceType =
   | "1/1"
   | "1/2"
@@ -38,86 +27,129 @@ type SliceType =
   | "2/4"
   | "3/4"
   | "4/4";
-export const drawRects = {
-  "1/1": {
-    x: -dotUnit,
-    y: -dotUnit,
-    width: dotUnit + cellWidth + dotUnit,
-    height: dotUnit + cellHeight + dotUnit,
-  },
-  "1/2": {
-    x: -dotUnit,
-    y: -dotUnit,
-    width: dotUnit + cellWidth / 2 - dividePadding / 2,
-    height: cellHeight + dotUnit * 2,
-  },
-  "2/2": {
-    x: cellWidth / 2 + dividePadding / 2,
-    y: -dotUnit,
-    width: dividePadding / 2 + cellWidth / 2 + dotUnit,
-    height: cellHeight + dotUnit * 2,
-  },
-  "1/3": {
-    x: -dotUnit,
-    y: -dotUnit,
-    width: dotUnit + cellWidth / 3 - dividePadding / 2,
-    height: cellHeight + dotUnit * 2,
-  },
-  "2/3": {
-    x: cellWidth / 3 + dividePadding / 2,
-    y: -dotUnit,
-    width: cellWidth / 3 - dividePadding,
-    height: cellHeight + dotUnit * 2,
-  },
-  "3/3": {
-    x: (cellWidth * 2) / 3 + dividePadding / 2,
-    y: -dotUnit,
-    width: cellWidth / 3 - dividePadding / 2 + dotUnit,
-    height: cellHeight + dotUnit * 2,
-  },
-  "1/4": {
-    x: -dotUnit,
-    y: -dotUnit,
-    width: dotUnit + cellWidth / 2 - dividePadding / 2,
-    height: dotUnit + cellHeight / 2 - dividePadding / 2,
-  },
-  "2/4": {
-    x: cellWidth / 2 + dividePadding / 2,
-    y: -dotUnit,
-    width: dividePadding / 2 + cellWidth / 2 + dotUnit,
-    height: dotUnit + cellHeight / 2 - dividePadding / 2,
-  },
-  "3/4": {
-    x: -dotUnit,
-    y: cellHeight / 2 + dividePadding / 2,
-    width: dotUnit + cellWidth / 2 - dividePadding / 2,
-    height: dividePadding / 2 + cellHeight / 2 + dotUnit,
-  },
-  "4/4": {
-    x: cellWidth / 2 + dividePadding / 2,
-    y: cellHeight / 2 + dividePadding / 2,
-    width: dividePadding / 2 + cellWidth / 2 + dotUnit,
-    height: dividePadding / 2 + cellHeight / 2 + dotUnit,
-  },
-} satisfies Record<
-  SliceType,
-  { x: number; y: number; width: number; height: number }
->;
-
-export const drumVisualizerWidth =
-  cymbalWidthPadded * 2 + cellSectionSize + cymbalSeparatorWidth * 2;
-export const drumVisualizerHeight = cellHeight + dotUnit * 2;
+type DrumLayout = {
+  betweenBarsWidth: number;
+  beatGridWeight: number;
+  dotUnit: number;
+  cymbalWidth: number;
+  xShiftPerBeat: number;
+  cellWidth: number;
+  cellHeight: number;
+  cellMargin: number;
+  cellBaseX: number;
+  drumVisualizerHeight: number;
+  drawRects: Record<
+    SliceType,
+    { x: number; y: number; width: number; height: number }
+  >;
+};
+const createDrumLayout = (
+  betweenBarsWidth: number,
+  dotUnit: number,
+): DrumLayout => {
+  const dividePadding = dotUnit;
+  const cymbalWidth = dotUnit * 8;
+  const beatGridWeight = dotUnit;
+  const cellMargin = dotUnit * 2;
+  const xShiftPerBeat =
+    (betweenBarsWidth - beatGridWeight * 2 + beatGridWeight) / 8;
+  const cellBaseX = beatGridWeight + cellMargin;
+  const cellWidth = xShiftPerBeat - beatGridWeight - cellMargin * 2;
+  const cellHeight = cellWidth;
+  const drumVisualizerHeight = cellHeight + dotUnit * 2;
+  const drawRects = {
+    "1/1": {
+      x: -dotUnit,
+      y: -dotUnit,
+      width: dotUnit + cellWidth + dotUnit,
+      height: dotUnit + cellHeight + dotUnit,
+    },
+    "1/2": {
+      x: -dotUnit,
+      y: -dotUnit,
+      width: dotUnit + cellWidth / 2 - dividePadding / 2,
+      height: cellHeight + dotUnit * 2,
+    },
+    "2/2": {
+      x: cellWidth / 2 + dividePadding / 2,
+      y: -dotUnit,
+      width: dividePadding / 2 + cellWidth / 2 + dotUnit,
+      height: cellHeight + dotUnit * 2,
+    },
+    "1/3": {
+      x: -dotUnit,
+      y: -dotUnit,
+      width: dotUnit + cellWidth / 3 - dividePadding / 2,
+      height: cellHeight + dotUnit * 2,
+    },
+    "2/3": {
+      x: cellWidth / 3 + dividePadding / 2,
+      y: -dotUnit,
+      width: cellWidth / 3 - dividePadding,
+      height: cellHeight + dotUnit * 2,
+    },
+    "3/3": {
+      x: (cellWidth * 2) / 3 + dividePadding / 2,
+      y: -dotUnit,
+      width: cellWidth / 3 - dividePadding / 2 + dotUnit,
+      height: cellHeight + dotUnit * 2,
+    },
+    "1/4": {
+      x: -dotUnit,
+      y: -dotUnit,
+      width: dotUnit + cellWidth / 2 - dividePadding / 2,
+      height: dotUnit + cellHeight / 2 - dividePadding / 2,
+    },
+    "2/4": {
+      x: cellWidth / 2 + dividePadding / 2,
+      y: -dotUnit,
+      width: dividePadding / 2 + cellWidth / 2 + dotUnit,
+      height: dotUnit + cellHeight / 2 - dividePadding / 2,
+    },
+    "3/4": {
+      x: -dotUnit,
+      y: cellHeight / 2 + dividePadding / 2,
+      width: dotUnit + cellWidth / 2 - dividePadding / 2,
+      height: dividePadding / 2 + cellHeight / 2 + dotUnit,
+    },
+    "4/4": {
+      x: cellWidth / 2 + dividePadding / 2,
+      y: cellHeight / 2 + dividePadding / 2,
+      width: dividePadding / 2 + cellWidth / 2 + dotUnit,
+      height: dividePadding / 2 + cellHeight / 2 + dotUnit,
+    },
+  } satisfies Record<
+    SliceType,
+    { x: number; y: number; width: number; height: number }
+  >;
+  return {
+    betweenBarsWidth,
+    beatGridWeight: beatGridWeight,
+    dotUnit,
+    cymbalWidth,
+    xShiftPerBeat: xShiftPerBeat,
+    cellWidth,
+    cellHeight,
+    cellMargin,
+    cellBaseX,
+    drumVisualizerHeight,
+    drawRects,
+  };
+};
 export const drumVisualizer = (
   graphics: p5,
   tempGraphics: p5.Graphics,
   state: State,
+  betweenBarsWidth: number,
+  dotUnit: number,
 ) => {
+  const layout = createDrumLayout(betweenBarsWidth, dotUnit);
   graphics.noStroke();
-  graphics.translate(drumVisualizerWidth, drumVisualizerHeight);
+  graphics.translate(0, layout.drumVisualizerHeight);
 
-  drawBeatGrid(state, graphics);
+  drawBeatGrid(state, graphics, layout);
 
-  drawCymbal(state, graphics);
+  drawCymbal(state, graphics, layout);
 
   const drums = collectDrums(state, 2);
   const flatDrums = flattenDrums(drums);
@@ -133,14 +165,8 @@ export const drumVisualizer = (
     const measureDivision =
       Math.floor((measure % 1) * numBeats + 0.00001) + (8 - numBeats);
     const sliceType = getSliceType(note, flatDrums);
-    const x =
-      -cymbalWidthPadded -
-      cymbalSeparatorWidth -
-      cellSectionSize +
-      measureDivision * cellWidth +
-      measureDivision * cellPadding +
-      dotUnit;
-    let y = -cellHeight;
+    const x = layout.cellBaseX + measureDivision * layout.xShiftPerBeat;
+    let y = -layout.cellHeight;
     let alpha = 255;
     const lastMeasureWindow = 1 / 16;
     if (measure < Math.floor(state.currentMeasure) - 1) {
@@ -164,22 +190,31 @@ export const drumVisualizer = (
     tempGraphics.noStroke();
     tempGraphics.noSmooth();
     tempGraphics.noFill();
-    tempGraphics.translate(dotUnit, dotUnit);
+    tempGraphics.translate(layout.dotUnit, layout.dotUnit);
     // tempGraphics.background(128);
-    if (!(sliceType in drawRects)) {
+    if (!(sliceType in layout.drawRects)) {
       throw new Error(`unhandled slice: ${sliceType}`);
     }
-    drawDrumUnit(tempGraphics, state, noteType, measure, fg, saturation, alpha);
+    drawDrumUnit(
+      tempGraphics,
+      state,
+      noteType,
+      measure,
+      fg,
+      saturation,
+      alpha,
+      layout,
+    );
     graphics.image(
       tempGraphics,
-      x + drawRects[sliceType].x,
-      y + drawRects[sliceType].y,
-      drawRects[sliceType].width,
-      drawRects[sliceType].height,
-      drawRects[sliceType].x + dotUnit,
-      drawRects[sliceType].y + dotUnit,
-      drawRects[sliceType].width,
-      drawRects[sliceType].height,
+      x + layout.drawRects[sliceType].x,
+      y + layout.drawRects[sliceType].y,
+      layout.drawRects[sliceType].width,
+      layout.drawRects[sliceType].height,
+      layout.drawRects[sliceType].x + layout.dotUnit,
+      layout.drawRects[sliceType].y + layout.dotUnit,
+      layout.drawRects[sliceType].width,
+      layout.drawRects[sliceType].height,
     );
   }
 };
@@ -237,7 +272,7 @@ export function collectDrums(state: State, prevExpand: number): DrumCollection {
   };
 }
 
-export function drawBeatGrid(state: State, graphics: p5) {
+export function drawBeatGrid(state: State, graphics: p5, layout: DrumLayout) {
   const currentTimeSignature = midi.header.timeSignatures.findLast(
     (v) => v.ticks <= state.currentTick,
   )!;
@@ -256,21 +291,13 @@ export function drawBeatGrid(state: State, graphics: p5) {
     } else if (i > beats) {
       heightLevel *= 0.75;
     }
-    const height = drumVisualizerHeight * heightLevel;
-
-    graphics.rect(
-      -cymbalWidthPadded -
-        cymbalSeparatorWidth -
-        i * cellWidth -
-        i * cellPadding,
-      -height,
-      dotUnit,
-      height,
-    );
+    const height = layout.drumVisualizerHeight * heightLevel;
+    const x = layout.xShiftPerBeat * i;
+    graphics.rect(x, -height, layout.beatGridWeight, height);
   }
 }
 
-export function drawCymbal(state: State, graphics: p5) {
+export function drawCymbal(state: State, graphics: p5, layout: DrumLayout) {
   const lastCymbal = [
     subDrum.notes.findLast(
       (note) => note.ticks <= state.currentTick && note.midi === 50,
@@ -289,16 +316,16 @@ export function drawCymbal(state: State, graphics: p5) {
     );
     const widthFactor = lastCymbal.midi === 49 ? 1 : 0.5;
     graphics.rect(
-      -drumVisualizerWidth + cymbalWidth * (1 - widthFactor),
-      -drumVisualizerHeight,
-      cymbalWidth * widthFactor,
-      drumVisualizerHeight,
+      -layout.cymbalWidth * widthFactor,
+      -layout.drumVisualizerHeight,
+      layout.cymbalWidth * widthFactor,
+      layout.drumVisualizerHeight,
     );
     graphics.rect(
-      -cymbalWidth,
-      -drumVisualizerHeight,
-      cymbalWidth * widthFactor,
-      drumVisualizerHeight,
+      layout.betweenBarsWidth,
+      -layout.drumVisualizerHeight,
+      layout.cymbalWidth * widthFactor,
+      layout.drumVisualizerHeight,
     );
   }
 }
@@ -316,8 +343,12 @@ export function drawDrumUnit(
       ],
   saturation: number,
   alpha: number,
+  layout: DrumLayout,
 ) {
   const progress = Math.min((state.currentMeasure - measure) * 16, 1);
+  const dotUnit = layout.dotUnit;
+  const cellWidth = layout.cellWidth;
+  const cellHeight = layout.cellHeight;
   let borderColor: [number, number, number, number];
   let mainColor: [number, number, number, number];
   if (color.length === 3) {

@@ -7,7 +7,7 @@ export const bg = [255, 250, 240] as [number, number, number];
 export const fg = [240, 131, 0] as [number, number, number];
 
 export const frameRate = 60;
-export const dotUnit = 4;
+export const dotUnit = 2;
 
 export const initMeasure = 1;
 

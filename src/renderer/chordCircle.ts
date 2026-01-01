@@ -2,7 +2,7 @@ import vs from "./shader.vert?raw";
 import fs from "./shader.frag?raw";
 import type p5 from "p5";
 import type { State } from "../state";
-import { fg, frameRate, songLength } from "../const";
+import { fg, frameRate, initMeasure, songLength } from "../const";
 import { getCurrentTick, midi } from "../midi";
 
 let shader: p5.Shader;
@@ -37,7 +37,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
 
   circleGraphics.clear();
 
-	const textWidths = []
+  const textWidths = [];
 
   circleGraphics.fill(fg);
   circleGraphics.textSize(64);
@@ -59,7 +59,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
     circleGraphics.rotate((p.TWO_PI / 12) * i);
     circleGraphics.text(texts[i], x, y);
     circleGraphics.pop();
-		textWidths.push(circleGraphics.textWidth(texts[i]));
+    textWidths.push(circleGraphics.textWidth(texts[i]));
   }
 
   circleGraphics.tint(255, 192);
@@ -154,10 +154,12 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
     curveGraphics.line(centerX, 0.6 * p.height, nextCenterX, 0.6 * p.height);
   }
 
-  const startPadding = midi.header.ticksToSeconds(6.5 * midi.header.ppq);
+  const startPadding = midi.header.ticksToSeconds(
+    initMeasure * 4 * midi.header.ppq,
+  );
   const songProgress =
     Math.max(0, state.currentFrame / frameRate - startPadding) /
-    (songLength - startPadding);
+    (songLength - startPadding - 0.1);
   curveGraphics.fill([...fg, 16]);
   curveGraphics.noStroke();
   curveGraphics.rect(0, 0.6 * p.height, p.width * songProgress, 0.4 * p.height);

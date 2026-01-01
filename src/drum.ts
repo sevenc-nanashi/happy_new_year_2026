@@ -61,7 +61,7 @@ export const drumDefinition = [
   [
     star,
     {
-      star: 53,
+      star: 50,
     },
   ],
   [
