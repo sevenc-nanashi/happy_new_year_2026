@@ -1,41 +1,35 @@
 import type p5 from "p5";
 import rawChords from "../assets/chords.yml";
 import type { State } from "../state";
-import { getCurrentMeasure } from "../midi";
+import { getCurrentMeasure, midi } from "../midi";
 import { fg } from "../const";
 
-let graphics: p5.Graphics;
-
 export const draw = import.meta.hmrify((p: p5, state: State) => {
-	if (!graphics) {
-		graphics = p.createGraphics(p.width, p.height);
-	}
-	graphics.clear();
+  const graphics = import.meta.autoGraphics(p, "graphics", p.width, p.height);
+  graphics.clear();
 
-	graphics.textSize(32);
-	graphics.textFont("M+ 2p");
-	graphics.fill(fg);
-	graphics.textAlign(p.LEFT, p.BOTTOM);
-	graphics.text("_melodic_circle - Nanashi.", 48, p.height - 48);
+  graphics.textSize(32);
+  graphics.textFont("M+ 2p");
+  graphics.fill(fg);
+  graphics.textAlign(p.LEFT, p.BOTTOM);
+  graphics.text("春の海（Nanashi.'s 2026 Remix) - Nanashi.", 48, p.height - 48);
 
-	graphics.textAlign(p.RIGHT, p.BOTTOM);
-	graphics.text("BPM: 187", p.width - 48, p.height - 48);
+  graphics.textAlign(p.RIGHT, p.BOTTOM);
+	const currentTempo = midi.header.tempos.findLast(
+		(tempo) => tempo.ticks <= state.currentTick,
+	)?.bpm.toFixed(0);
+  graphics.text(`BPM: ${currentTempo}`, p.width - 48, p.height - 48);
 
-	graphics.textAlign(p.LEFT, p.TOP);
-	graphics.text("Key: D major", 48, 48);
+  graphics.textAlign(p.LEFT, p.TOP);
+  graphics.text("Key: D major", 48, 48);
 
-	graphics.textAlign(p.RIGHT, p.TOP);
-	graphics.text(
-		`Measure: ${Math.min(getCurrentMeasure(state), 12).toFixed(2)}`,
-		p.width - 48,
-		48,
-	);
+  graphics.textAlign(p.RIGHT, p.TOP);
+  const m = getCurrentMeasure(state);
+  graphics.text(
+    `Measure: ${(m >= 33.98 ? 34 : m).toFixed(2)}`,
+    p.width - 48,
+    48,
+  );
 
-	p.image(graphics, 0, 0);
+  p.image(graphics, 0, 0);
 });
-
-if (import.meta.hot) {
-	import.meta.hot.dispose(() => {
-		graphics.remove();
-	});
-}
