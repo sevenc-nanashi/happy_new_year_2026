@@ -345,10 +345,36 @@ export function drawDrumUnit(
   alpha: number,
   layout: DrumLayout,
 ) {
-  const progress = Math.min((state.currentMeasure - measure) * 16, 1);
+  const stepsPerMeasure = 16;
+  const progress = Math.min(
+    (state.currentMeasure - measure) * stepsPerMeasure,
+    1,
+  );
   const dotUnit = layout.dotUnit;
   const cellWidth = layout.cellWidth;
   const cellHeight = layout.cellHeight;
+  const borderThickness = dotUnit;
+  const cellInset = dotUnit * 2;
+  const cellInnerWidth = cellWidth - cellInset * 2;
+  const cellInnerHeight = cellHeight - cellInset * 2;
+  const segmentGap = dotUnit;
+  const tripleSegmentHeight = (cellInnerHeight - segmentGap * 2) / 3;
+  const doubleSegmentHeight = (cellInnerHeight - segmentGap) / 2;
+  const tripleSegmentWidth = (cellInnerWidth - segmentGap * 2) / 3;
+  const doubleSegmentWidth = (cellInnerWidth - segmentGap) / 2;
+  const starWidth = dotUnit * 4;
+  const starInsetX = (cellWidth - starWidth) / 2;
+  const starTopInset = dotUnit * 2;
+  const starBottomInset = dotUnit * 4;
+  const starGap = dotUnit;
+  const starHeight = cellHeight - (starTopInset + starBottomInset + starGap);
+  const starBaseHeight = dotUnit * 2;
+  const starBaseY = cellHeight - starBottomInset;
+  const starKickBarWidth = (cellWidth - cellInset * 2 - starWidth - starGap * 2) / 2;
+  const starKickBarLeftX = cellInset;
+  const starKickBarRightX = cellWidth - cellInset - starKickBarWidth;
+  const starKickBarTop = cellInset;
+  const starKickBarHeight = cellInnerHeight;
   let borderColor: [number, number, number, number];
   let mainColor: [number, number, number, number];
   if (color.length === 3) {
@@ -377,187 +403,189 @@ export function drawDrumUnit(
   tempGraphics.fill(...mainColor);
   switch (cellType) {
     case "star+kick": {
-      const starHeight = cellHeight - dotUnit * 7;
       tempGraphics.rect(
-        dotUnit * 5,
-        dotUnit * 2 + starHeight * (1 - progress),
-        cellWidth - dotUnit * 10,
+        starInsetX,
+        starTopInset + starHeight * (1 - progress),
+        starWidth,
         starHeight * progress,
       );
+      tempGraphics.rect(starInsetX, starBaseY, starWidth, starBaseHeight);
       tempGraphics.rect(
-        dotUnit * 5,
-        cellHeight - dotUnit * 4,
-        cellWidth - dotUnit * 10,
-        dotUnit * 2,
-      );
-      const height = cellHeight - dotUnit * 4;
-      tempGraphics.rect(
-        dotUnit * 2,
-        dotUnit * 2 + height * (1 - progress),
-        dotUnit * 2,
-        height * progress,
+        starKickBarLeftX,
+        starKickBarTop + starKickBarHeight * (1 - progress),
+        starKickBarWidth,
+        starKickBarHeight * progress,
       );
       tempGraphics.rect(
-        cellWidth - dotUnit * 4,
-        dotUnit * 2 + height * (1 - progress),
-        dotUnit * 2,
-        height * progress,
+        starKickBarRightX,
+        starKickBarTop + starKickBarHeight * (1 - progress),
+        starKickBarWidth,
+        starKickBarHeight * progress,
       );
       break;
     }
     case "star": {
-      const starHeight = cellHeight - dotUnit * 7;
       tempGraphics.rect(
-        dotUnit * 5,
-        dotUnit * 2 + starHeight * (1 - progress),
-        cellWidth - dotUnit * 10,
+        starInsetX,
+        starTopInset + starHeight * (1 - progress),
+        starWidth,
         starHeight * progress,
       );
-      tempGraphics.rect(
-        dotUnit * 5,
-        cellHeight - dotUnit * 4,
-        cellWidth - dotUnit * 10,
-        dotUnit * 2,
-      );
+      tempGraphics.rect(starInsetX, starBaseY, starWidth, starBaseHeight);
       break;
     }
     case "kick": {
-      const height = cellHeight - dotUnit * 4;
       tempGraphics.rect(
-        dotUnit * 2,
-        dotUnit * 2 + height * (1 - progress),
-        cellWidth - dotUnit * 4,
-        height * progress,
+        cellInset,
+        cellInset + cellInnerHeight * (1 - progress),
+        cellInnerWidth,
+        cellInnerHeight * progress,
       );
       break;
     }
     case "kick+snare": {
-      const width = cellWidth - dotUnit * 4;
       tempGraphics.rect(
-        dotUnit * 2,
-        dotUnit * 2,
-        width * progress,
-        (cellHeight - dotUnit * 6) / 3,
+        cellInset,
+        cellInset,
+        cellInnerWidth * progress,
+        tripleSegmentHeight,
       );
       tempGraphics.rect(
-        dotUnit * 2 + (width / 2) * (1 - progress),
-        dotUnit * 2 + (cellHeight - dotUnit * 6) / 3 + dotUnit,
-        (width / 2) * progress,
-        (cellHeight - dotUnit * 6) / 3,
+        cellInset + (cellInnerWidth / 2) * (1 - progress),
+        cellInset + tripleSegmentHeight + segmentGap,
+        (cellInnerWidth / 2) * progress,
+        tripleSegmentHeight,
       );
       tempGraphics.rect(
-        dotUnit * 2 + width / 2,
-        dotUnit * 2 + (cellHeight - dotUnit * 6) / 3 + dotUnit,
-        (width / 2) * progress,
-        (cellHeight - dotUnit * 6) / 3,
+        cellInset + cellInnerWidth / 2,
+        cellInset + tripleSegmentHeight + segmentGap,
+        (cellInnerWidth / 2) * progress,
+        tripleSegmentHeight,
       );
       tempGraphics.rect(
-        dotUnit * 2 + width * (1 - progress),
-        dotUnit * 2 + (cellHeight - dotUnit * 6) * (2 / 3) + dotUnit * 2,
-        width * progress,
-        (cellHeight - dotUnit * 6) / 3,
+        cellInset + cellInnerWidth * (1 - progress),
+        cellInset + tripleSegmentHeight * 2 + segmentGap * 2,
+        cellInnerWidth * progress,
+        tripleSegmentHeight,
       );
       break;
     }
     case "snare": {
-      const width = cellWidth - dotUnit * 4;
       tempGraphics.rect(
-        dotUnit * 2,
-        dotUnit * 2,
-        width * progress,
-        (cellHeight - dotUnit * 5) / 2,
+        cellInset,
+        cellInset,
+        cellInnerWidth * progress,
+        doubleSegmentHeight,
       );
       tempGraphics.rect(
-        dotUnit * 2 + width * (1 - progress),
-        dotUnit * 2 + (cellHeight - dotUnit * 5) / 2 + dotUnit,
-        width * progress,
-        (cellHeight - dotUnit * 5) / 2,
+        cellInset + cellInnerWidth * (1 - progress),
+        cellInset + doubleSegmentHeight + segmentGap,
+        cellInnerWidth * progress,
+        doubleSegmentHeight,
       );
       break;
     }
     case "kick+clap": {
-      const height = cellHeight - dotUnit * 4;
       tempGraphics.rect(
-        dotUnit * 2,
-        dotUnit * 2,
-        (cellWidth - dotUnit * 6) / 3,
-        height * progress,
+        cellInset,
+        cellInset,
+        tripleSegmentWidth,
+        cellInnerHeight * progress,
       );
       tempGraphics.rect(
-        dotUnit * 2 + (cellWidth - dotUnit * 6) / 3 + dotUnit,
-        dotUnit * 2 + (height / 2) * (1 - progress),
-        (cellWidth - dotUnit * 6) / 3,
-        (height / 2) * progress,
+        cellInset + tripleSegmentWidth + segmentGap,
+        cellInset + (cellInnerHeight / 2) * (1 - progress),
+        tripleSegmentWidth,
+        (cellInnerHeight / 2) * progress,
       );
       tempGraphics.rect(
-        dotUnit * 2 + (cellWidth - dotUnit * 6) / 3 + dotUnit,
-        dotUnit * 2 + height / 2,
-        (cellWidth - dotUnit * 6) / 3,
-        (height / 2) * progress,
+        cellInset + tripleSegmentWidth + segmentGap,
+        cellInset + cellInnerHeight / 2,
+        tripleSegmentWidth,
+        (cellInnerHeight / 2) * progress,
       );
       tempGraphics.rect(
-        dotUnit * 2 + (cellWidth - dotUnit * 6) * (2 / 3) + dotUnit * 2,
-        dotUnit * 2 + height * (1 - progress),
-        (cellWidth - dotUnit * 6) / 3,
-        height * progress,
+        cellInset + tripleSegmentWidth * 2 + segmentGap * 2,
+        cellInset + cellInnerHeight * (1 - progress),
+        tripleSegmentWidth,
+        cellInnerHeight * progress,
       );
 
       break;
     }
     case "clap": {
-      const height = cellHeight - dotUnit * 4;
       tempGraphics.rect(
-        dotUnit * 2,
-        dotUnit * 2,
-        (cellWidth - dotUnit * 5) / 2,
-        height * progress,
+        cellInset,
+        cellInset,
+        doubleSegmentWidth,
+        cellInnerHeight * progress,
       );
       tempGraphics.rect(
-        dotUnit * 2 + (cellWidth - dotUnit * 5) / 2 + dotUnit,
-        dotUnit * 2 + height * (1 - progress),
-        (cellWidth - dotUnit * 5) / 2,
-        height * progress,
+        cellInset + doubleSegmentWidth + segmentGap,
+        cellInset + cellInnerHeight * (1 - progress),
+        doubleSegmentWidth,
+        cellInnerHeight * progress,
       );
       break;
     }
     case "hihat": {
       tempGraphics.fill(...borderColor);
-      tempGraphics.rect(0, 0, cellWidth, dotUnit);
-      tempGraphics.rect(0, 0, dotUnit, cellHeight);
-      tempGraphics.rect(cellWidth - dotUnit, 0, dotUnit, cellHeight);
-      tempGraphics.rect(0, cellHeight - dotUnit, cellWidth, dotUnit);
+      tempGraphics.rect(0, 0, cellWidth, borderThickness);
+      tempGraphics.rect(0, 0, borderThickness, cellHeight);
+      tempGraphics.rect(
+        cellWidth - borderThickness,
+        0,
+        borderThickness,
+        cellHeight,
+      );
+      tempGraphics.rect(
+        0,
+        cellHeight - borderThickness,
+        cellWidth,
+        borderThickness,
+      );
       break;
     }
     case "openHihat": {
       tempGraphics.fill(...borderColor);
-      const partWidth = (cellWidth - dotUnit) / 2;
-      const partHeight = (cellHeight - dotUnit) / 2;
-      tempGraphics.rect(0, 0, partWidth * progress, dotUnit);
-      tempGraphics.rect(0, 0, dotUnit, partHeight * progress);
+      const partWidth = (cellWidth - borderThickness) / 2;
+      const partHeight = (cellHeight - borderThickness) / 2;
+      tempGraphics.rect(0, 0, partWidth * progress, borderThickness);
+      tempGraphics.rect(0, 0, borderThickness, partHeight * progress);
       tempGraphics.rect(
         0,
         cellHeight - partHeight * progress,
-        dotUnit,
+        borderThickness,
         partHeight * progress,
       );
-      tempGraphics.rect(0, cellHeight - dotUnit, partWidth * progress, dotUnit);
+      tempGraphics.rect(
+        0,
+        cellHeight - borderThickness,
+        partWidth * progress,
+        borderThickness,
+      );
       tempGraphics.rect(
         cellWidth - partWidth * progress,
         0,
         partWidth * progress,
-        dotUnit,
+        borderThickness,
       );
-      tempGraphics.rect(cellWidth - dotUnit, 0, dotUnit, partHeight * progress);
+      tempGraphics.rect(
+        cellWidth - borderThickness,
+        0,
+        borderThickness,
+        partHeight * progress,
+      );
       tempGraphics.rect(
         cellWidth - partWidth,
-        cellHeight - dotUnit,
+        cellHeight - borderThickness,
         partWidth * progress,
-        dotUnit,
+        borderThickness,
       );
       tempGraphics.rect(
-        cellWidth - dotUnit,
+        cellWidth - borderThickness,
         cellHeight - partHeight,
-        dotUnit,
+        borderThickness,
         partHeight * progress,
       );
 

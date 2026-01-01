@@ -91,12 +91,16 @@ const drawPianoRoll = (
     graphics.fill([...fg, alpha / 4]);
 
     const leftX = Math.max(
-      noteAreaBaseX,
+      areaBaseX + sideBarWeight,
       x,
     );
     const rightX = Math.min(
       noteAreaBaseX + noteAreaWidth,
       x + width,
+    );
+    const progressRightX = Math.min(
+      noteAreaBaseX + noteAreaWidth,
+      x + width * easeOutQuint(progress),
     );
     graphics.rect(
       leftX,
@@ -105,7 +109,7 @@ const drawPianoRoll = (
       noteLineHeight,
     );
     graphics.fill([...fg, alpha]);
-    graphics.rect(x, y, width * easeOutQuint(progress), noteHeight);
+    graphics.rect(leftX, y, progressRightX - leftX, noteHeight);
   }
 };
 
