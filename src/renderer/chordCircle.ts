@@ -3,7 +3,7 @@ import fs from "./shader.frag?raw";
 import type p5 from "p5";
 import type { State } from "../state";
 import { fg, frameRate, songLength } from "../const";
-import { getCurrentMeasure, getCurrentTick, midi } from "../midi";
+import { getCurrentTick, midi } from "../midi";
 
 let shader: p5.Shader;
 let curveGraphics: p5.Graphics;

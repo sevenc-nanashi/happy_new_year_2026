@@ -3,8 +3,8 @@ import { midi } from "./midi";
 export const width = 1920;
 export const height = 1080;
 
-export const bg = [255, 255, 240] as [number, number, number];
-export const fg = [64, 0, 0] as [number, number, number];
+export const bg = [255, 250, 240] as [number, number, number];
+export const fg = [240, 131, 0] as [number, number, number];
 
 export const frameRate = 60;
 export const dotUnit = 4;

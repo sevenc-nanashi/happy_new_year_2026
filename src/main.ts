@@ -3,7 +3,7 @@ import "./style.css";
 import { draw, preload } from "./draw.ts";
 import { width, height, frameRate } from "./const.ts";
 import { State } from "./state.ts";
-import audio from "./assets/main.mp3?url";
+import audio from "./assets/main.wav?url";
 // import { attachCapturerUi } from "p5-frame-capturer";
 import {
   attachCapturerUi,

@@ -1,3 +1,6 @@
+export const lerp = (start: number, end: number, t: number) => {
+	return start + (end - start) * t;
+}
 export const easeOutQuint = (t: number) => {
 	const t1 = t - 1;
 	return 1 + t1 * t1 * t1 * t1 * t1;

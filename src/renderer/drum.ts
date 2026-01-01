@@ -4,7 +4,11 @@ import { getCurrentMeasure, getCurrentTick, midi } from "../midi";
 import { easeInQuint, easeOutInQuint, easeOutQuint } from "../easing";
 import { dotUnit, fg } from "../const";
 import { useRendererContext } from "../utils";
-import { drumVisualizer } from "../components/drumVisualizer";
+import {
+  drumVisualizer,
+  drumVisualizerHeight,
+  drumVisualizerWidth,
+} from "../components/drumVisualizer";
 
 const kick = 36;
 const snare = 37;
@@ -134,14 +138,13 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
   using _context = useRendererContext(mainGraphics);
   {
     using _context = useRendererContext(mainGraphics);
+    mainGraphics.clear();
     mainGraphics.translate(areaBaseX, baseY);
     mainGraphics.drawingContext.shadowColor = "transparent";
     drumVisualizer(mainGraphics, tempGraphics, state);
   }
   {
     using _context = useRendererContext(p);
-    p.drawingContext.shadowColor = "#444f";
-    p.drawingContext.shadowBlur = dotUnit;
     p.image(mainGraphics, 0, 0, p.width, p.height);
   }
 });

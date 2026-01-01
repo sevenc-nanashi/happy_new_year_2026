@@ -1,7 +1,7 @@
 import { Note } from "@tonejs/midi/dist/Note";
 import type p5 from "p5";
 import { dotUnit, fg, frameRate } from "../const.ts";
-import { easeOutQuint } from "../easing";
+import { easeOutQuint, lerp } from "../easing";
 import midi from "../assets/main.mid?mid";
 import type { State } from "../state";
 import { cymbal, drumDefinition } from "../drum.ts";
@@ -25,7 +25,7 @@ export const cellHeight = cellWidth;
 const cellPadding = dotUnit * 3;
 const cellSectionSize = cellWidth * 8 + cellPadding * 7 + dotUnit * 2;
 
-const dividePadding = 2;
+const dividePadding = 4;
 
 type SliceType =
   | "1/1"
@@ -113,6 +113,7 @@ export const drumVisualizer = (
   state: State,
 ) => {
   graphics.noStroke();
+  graphics.translate(drumVisualizerWidth, drumVisualizerHeight);
 
   drawBeatGrid(state, graphics);
 
@@ -141,13 +142,17 @@ export const drumVisualizer = (
       dotUnit;
     let y = -cellHeight;
     let alpha = 255;
-    if (measure < Math.floor(state.currentMeasure)) {
-      const progress = Math.min((state.currentMeasure % 1) / 0.5, 1);
-      const eased = easeOutQuint(progress);
-      alpha =
-        state.currentMeasure - measure <= 1
-          ? 96 * (1 - eased) + 64
-          : (measure - state.currentMeasure - 1) * 64;
+    const lastMeasureWindow = 1 / 16;
+    if (measure < Math.floor(state.currentMeasure) - 1) {
+      continue;
+    } else if (measure < Math.floor(state.currentMeasure)) {
+      const progress =
+        (state.currentMeasure - Math.floor(state.currentMeasure)) /
+        lastMeasureWindow;
+      if (progress >= 1) {
+        continue;
+      }
+      alpha = 255 * (1 - easeOutQuint(progress));
     }
     let saturation = 0.5 - (alpha / 255) * 0.5;
     if (sliceType !== "1/1") {
@@ -241,7 +246,7 @@ export function drawBeatGrid(state: State, graphics: p5) {
       currentTimeSignature.timeSignature[1]) *
     8;
   for (let i = 0; i <= 8; i++) {
-    graphics.fill(255, i % beats === 0 ? 255 : i > beats ? 64 : 128);
+    graphics.fill(...fg, i % beats === 0 ? 255 : i > beats ? 64 : 128);
     let heightLevel = 0.5;
     if (i % 2 === 1) {
       heightLevel *= 0.5;
@@ -279,7 +284,7 @@ export function drawCymbal(state: State, graphics: p5) {
     const cymbalTime = midi.header.ticksToSeconds(lastCymbal.ticks);
     const currentTime = state.currentFrame / frameRate;
     graphics.fill(
-      255,
+      ...fg,
       Math.max(0, 255 - (255 * (currentTime - cymbalTime)) / 1),
     );
     const widthFactor = lastCymbal.midi === 49 ? 1 : 0.5;
@@ -316,14 +321,12 @@ export function drawDrumUnit(
   let borderColor: [number, number, number, number];
   let mainColor: [number, number, number, number];
   if (color.length === 3) {
-    borderColor = [...saturate(color, saturation), alpha * progress] as [
-      number,
-      number,
-      number,
-      number,
-    ];
+    borderColor = [
+      ...saturate(color, lerp(0.5, 0.7, saturation)),
+      alpha * progress,
+    ] as [number, number, number, number];
     mainColor = [
-      ...saturate(color, saturation * 0.7 + 0.3),
+      ...saturate(color, saturation * 0.1 + 0.9),
       alpha * progress,
     ] as [number, number, number, number];
   } else {

@@ -3,11 +3,9 @@ import data from "./assets/main.mid?uint8array";
 import type { State } from "./state.ts";
 
 export const midi = new Midi(data);
-midi.tracks = midi.tracks.filter((track) => !track.name.startsWith("#"));
 
 export const getCurrentTick = (state: State): number => {
-	const time = state.currentFrame / 60;
-	const tick = midi.header.secondsToTicks(time);
+	const tick = midi.header.secondsToTicks(state.currentTime);
 	return tick;
 };
 export const getCurrentMeasure = (state: State): number => {

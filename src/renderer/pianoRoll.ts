@@ -6,6 +6,13 @@ import { fg } from "../const";
 
 let graphics: p5.Graphics;
 
+const mainTrackIndex = midi.tracks.findIndex(
+  (track) =>
+    track.name === "haru_no_umi - haru_no_umi_1_1.mid [chan 1] [chan 1]",
+);
+const mainTrack = midi.tracks[mainTrackIndex];
+const subTrack = midi.tracks[mainTrackIndex + 2];
+
 const base = 62;
 const center = 67;
 
@@ -17,7 +24,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
 
   const page = Math.floor(getCurrentMeasure(state) / 2);
 
-  const notesInPage = midi.tracks[3].notes.filter(
+  const notesInPage = mainTrack.notes.filter(
     (note) => Math.floor(midi.header.ticksToMeasures(note.ticks) / 2) === page,
   );
   const areaWidth = p.width * (1 / 4 - 1 / 32);
