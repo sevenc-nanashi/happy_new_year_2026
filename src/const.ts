@@ -16,8 +16,7 @@ export const songLength = midi.header.ticksToSeconds(
     ...midi.tracks.flatMap((track) =>
       track.notes.map((note) => note.ticks + note.durationTicks),
     ),
-  ) +
-    midi.header.ppq * 8,
+  ),
 );
 
 export const barHeight = 240;

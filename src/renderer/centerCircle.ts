@@ -25,7 +25,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
 
   if (!chord) {
     graphics.textSize(64);
-    graphics.textFont("M PLUS 2 Thin");
+    graphics.textFont("M+ 2p Thin");
     graphics.textAlign(p.CENTER, p.CENTER);
     graphics.fill(fg);
     graphics.noStroke();
@@ -39,10 +39,10 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
     const shift =
       measureDiff <= 1 / 16 ? p.map(measureDiff, 0, 1 / 16, 4, 0) : 0;
     const [chordText, maybeRoot] = chord.chord.split("/");
-    graphics.textFont(chordText === "-" ? "M PLUS 2 Thin" : "M PLUS 2");
+    graphics.textFont(chordText === "-" ? "M+ 2p Thin" : "M+ 2p");
     graphics.text(chordText, p.width / 2, p.height / 2 + shift);
     const width = graphics.textWidth(chordText);
-    graphics.textFont("M PLUS 2");
+    graphics.textFont("M+ 2p");
     graphics.textSize(32);
     graphics.textAlign(p.LEFT, p.BOTTOM);
     graphics.fill([...fg, maybeRoot ? 255 : 128]);

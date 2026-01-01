@@ -55,7 +55,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
   circleGraphics.fill(fg);
   circleGraphics.textSize(64);
   circleGraphics.textAlign(p.CENTER, p.CENTER);
-  circleGraphics.textFont("M PLUS 2 Light");
+  circleGraphics.textFont("M+ 2p Light");
   const textHeight = circleGraphics.textAscent() + circleGraphics.textDescent();
   const outerRadius = Math.min(p.width, p.height) * 0.5 - 8;
   const textRadius = outerRadius - textHeight * 1.3;
@@ -70,7 +70,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
     const y = Math.sin(-rad) * targetX + Math.cos(-rad) * targetY;
 
     circleGraphics.rotate((p.TWO_PI / 12) * i);
-    circleGraphics.text(texts[i], x, y);
+    // circleGraphics.text(texts[i], x, y);
     circleGraphics.pop();
     textWidths.push(circleGraphics.textWidth(texts[i]));
   }
@@ -114,9 +114,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
     const x2 = (i + 0.5) * (p.width / 12);
     curveGraphics.rect(x, 0.25 * p.height, x2 - x, 0.2 * p.height);
 
-    if (i === (
-      state.currentMeasure >= scaleChangeMeasure ? 1 : 0
-    )) {
+    if (i === (state.currentMeasure >= scaleChangeMeasure ? 1 : 0)) {
       curveGraphics.fill([...fg, 8]);
       curveGraphics.rect(x, 0.25 * p.height, x2 - x, 0.35 * p.height);
     }
@@ -152,7 +150,9 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
     curveGraphics.line(centerX, 0.5 * p.height, nextCenterX, 0.5 * p.height);
     curveGraphics.line(centerX, 0.6 * p.height, nextCenterX, 0.6 * p.height);
   }
-  curveGraphics.line(-p.width, 0.6 * p.height, p.width, 0.6 * p.height);
+  curveGraphics.line(-p.width, 0.6 * p.height, p.width * 2, 0.6 * p.height);
+  curveGraphics.line(-p.width, 0.5 * p.height, p.width * 2, 0.5 * p.height);
+  curveGraphics.line(-p.width, 0.45 * p.height, p.width * 2, 0.45 * p.height);
 
   const startPadding = midi.header.ticksToSeconds(
     initMeasure * 4 * midi.header.ppq,
@@ -175,6 +175,26 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
   renderedCurveGraphics.quad(-1, -1, 1, -1, 1, 1, -1, 1);
 
   circleGraphics.image(renderedCurveGraphics, 0, 0);
+
+  circleGraphics.fill(fg);
+  circleGraphics.textSize(64);
+  circleGraphics.textAlign(p.CENTER, p.CENTER);
+  circleGraphics.textFont("M+ 2p Light");
+  for (let i = 0; i < 12; i++) {
+    circleGraphics.push();
+    const rad = ((Math.PI * 2) / 12) * i;
+    const posRad = ((Math.PI * 2) / 12) * (i + 3);
+    const targetX = p.width / 2 + Math.cos(posRad) * -textRadius;
+    const targetY = p.height / 2 + Math.sin(posRad) * -textRadius;
+
+    const x = Math.cos(-rad) * targetX - Math.sin(-rad) * targetY;
+    const y = Math.sin(-rad) * targetX + Math.cos(-rad) * targetY;
+
+    circleGraphics.rotate((p.TWO_PI / 12) * i);
+    circleGraphics.text(texts[i], x, y);
+    circleGraphics.pop();
+    textWidths.push(circleGraphics.textWidth(texts[i]));
+  }
   prevFrameGraphics.image(circleGraphics, 0, 0);
 
   p.image(circleGraphics, 0, 0);

@@ -14,7 +14,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
   graphics.clear();
 
   graphics.textSize(32);
-  graphics.textFont("M PLUS 2");
+  graphics.textFont("M+ 2p");
   graphics.fill(fg);
   graphics.textAlign(p.LEFT, p.BOTTOM);
   graphics.text("春の海（Nanashi.'s 2026 Remix) - Nanashi.", 48, p.height - 48);
