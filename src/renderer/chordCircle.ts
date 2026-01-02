@@ -102,7 +102,7 @@ export const draw = import.meta.hmrify((p: p5, state: State) => {
         midi.header.secondsToTicks(state.currentFrame / frameRate),
   );
 
-  const isNc = currentUpperNotes.length === 0;
+  const isNc = subCurrentUpperNotes.length === 0;
 
   for (let i = 0; i < 12; i++) {
     curveGraphics.noStroke();
